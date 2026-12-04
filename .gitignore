@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Runtime output
+logs/
+*.log
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json

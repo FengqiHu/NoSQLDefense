@@ -1,0 +1,23 @@
+{
+  "name": "nosql-firewall",
+  "version": "1.0.0",
+  "description": "Schema-aware NoSQL Query Firewall for Express + MongoDB, with a vulnerable lab app and evaluation harness",
+  "main": "src/firewall/index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "test:unit": "node --test test/firewall.unit.test.js",
+    "evaluate": "node scripts/evaluate.js"
+  },
+  "author": "Alex Chen, Louis Hu, Tianao Song",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

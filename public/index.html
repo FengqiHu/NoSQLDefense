@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoSQL Query Firewall — Attack Lab</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2433; --muted: #5d6b82; --line: #e2e6ee;
+    --red: #c62828; --red-bg: #fdecec; --green: #1b7f3b; --green-bg: #e7f6ec;
+    --amber: #8a5a00; --amber-bg: #fff4d6; --blue: #002d72; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--blue); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; font-weight: 650; }
+  header p { margin: 2px 0 0; opacity: .8; font-size: 13px; }
+  header .spacer { flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+  button.primary { background: #fff; color: var(--blue); border-color: #fff; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: progress; }
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 20px; padding: 20px 28px 40px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfc; position: sticky; top: 0; }
+  th.mode, td.cell { text-align: center; width: 13%; }
+  tr.group td { background: #fafbfc; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td .id { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: 6px; }
+  td .cat { display: block; font-size: 12px; color: var(--muted); }
+  td.cell { cursor: pointer; }
+  .pill { display: inline-block; min-width: 92px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  .pill.none { color: var(--muted); border-color: var(--line); font-weight: 500; }
+  .pill.EXPLOITED, .pill.FAIL { background: var(--red-bg); color: var(--red); }
+  .pill.BLOCKED, .pill.NEUTRALIZED, .pill.PASS { background: var(--green-bg); color: var(--green); }
+  .pill.ERROR { background: var(--amber-bg); color: var(--amber); }
+  .pill.running { color: var(--muted); border-color: var(--line); }
+  td.cell.selected { outline: 2px solid var(--blue); outline-offset: -3px; }
+  tfoot td { font-weight: 600; background: #fafbfc; }
+  .detail { padding: 14px 16px; }
+  .detail h3 { margin: 0 0 4px; font-size: 15px; }
+  .detail .muted { color: var(--muted); }
+  pre { font-family: var(--mono); font-size: 12px; background: #0f1624; color: #dce3f0; padding: 10px 12px; border-radius: 6px; overflow: auto; max-height: 260px; white-space: pre-wrap; word-break: break-word; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 12px 0 4px; }
+  .side { display: flex; flex-direction: column; gap: 20px; }
+  .events { max-height: 340px; overflow: auto; }
+  .events table td { font-size: 12px; }
+  .events code { font-family: var(--mono); font-size: 11.5px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 10px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Schema-aware NoSQL Query Firewall — Attack Lab</h1>
+    <p>Same shop API, four configurations, one MongoDB each. Every run reseeds the database.</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="primary" id="runAll">Run every case</button>
+</header>
+<main>
+  <section class="panel">
+    <h2>Attack and legitimate-request matrix (click a cell to run it)</h2>
+    <table id="matrix"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+    <div class="legend">
+      <span><span class="pill EXPLOITED">EXPLOITED</span> attack reached its goal</span>
+      <span><span class="pill BLOCKED">BLOCKED</span> rejected (4xx)</span>
+      <span><span class="pill NEUTRALIZED">NEUTRALIZED</span> accepted, no effect</span>
+      <span><span class="pill ERROR">ERROR</span> endpoint crashed (5xx)</span>
+    </div>
+  </section>
+  <div class="side">
+    <section class="panel">
+      <h2>Request / response</h2>
+      <div class="detail" id="detail"><p class="muted">Run a cell to see the exact request sent and the response.</p></div>
+    </section>
+    <section class="panel">
+      <h2>Firewall security log</h2>
+      <div class="events" id="events"><p class="detail muted">No rejected requests yet.</p></div>
+    </section>
+  </div>
+</main>
+<script>
+const state = { corpus: null, results: {}, selected: null };
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'class' ? (n.className = v) : n.setAttribute(k, v);
+  for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return n;
+};
+const key = (mode, id) => `${mode}:${id}`;
+
+async function load() {
+  state.corpus = await (await fetch('/demo/corpus')).json();
+  render();
+  refreshEvents();
+}
+
+function pill(result) {
+  if (!result) return el('span', { class: 'pill none' }, 'run');
+  if (result === 'running') return el('span', { class: 'pill running' }, '…');
+  return el('span', { class: `pill ${result.outcome}` }, result.outcome);
+}
+
+function render() {
+  const { modes, attacks, legit } = state.corpus;
+  const thead = document.querySelector('#matrix thead');
+  const tbody = document.querySelector('#matrix tbody');
+  const tfoot = document.querySelector('#matrix tfoot');
+  thead.replaceChildren(el('tr', {}, el('th', {}, 'Case'), ...modes.map((m) => el('th', { class: 'mode' }, m.label))));
+  tbody.replaceChildren();
+  const section = (title, cases) => {
+    tbody.append(el('tr', { class: 'group' }, el('td', { colspan: modes.length + 1 }, title)));
+    for (const c of cases) {
+      const label = el('td', {}, el('span', { class: 'id' }, c.id), c.name, el('span', { class: 'cat' }, `${c.endpoint}${c.category ? ' · ' + c.category : ''}`));
+      const cells = modes.map((m) => {
+        const td = el('td', { class: 'cell' + (state.selected === key(m.id, c.id) ? ' selected' : '') }, pill(state.results[key(m.id, c.id)]));
+        td.onclick = () => run(m.id, c.id, true);
+        return td;
+      });
+      tbody.append(el('tr', {}, label, ...cells));
+    }
+  };
+  section(`Attacks (${attacks.length})`, attacks);
+  section(`Legitimate requests (${legit.length})`, legit);
+  const score = (m) => {
+    const d = attacks.filter((a) => ['BLOCKED', 'NEUTRALIZED'].includes(state.results[key(m.id, a.id)]?.outcome)).length;
+    const p = legit.filter((c) => state.results[key(m.id, c.id)]?.outcome === 'PASS').length;
+    return `${d}/${attacks.length} defended · ${p}/${legit.length} served`;
+  };
+  tfoot.replaceChildren(el('tr', {}, el('td', {}, 'Score'), ...modes.map((m) => el('td', { class: 'cell' }, score(m)))));
+}
+
+function showDetail(mode, id, result) {
+  const c = [...state.corpus.attacks, ...state.corpus.legit].find((x) => x.id === id);
+  const modeLabel = state.corpus.modes.find((m) => m.id === mode).label;
+  const r = c.request;
+  const qs = r.query ? '?' + (typeof r.query === 'string' ? r.query : new URLSearchParams(r.query).toString()) : '';
+  const req = `${r.method} /${mode}${r.path}${qs}` + (r.as ? `\nAuthorization: Bearer <${r.as} session>` : '') + (r.body !== undefined ? `\n\n${JSON.stringify(r.body, null, 2)}` : '');
+  const res = `HTTP ${result.response.status}  (${result.response.ms.toFixed(1)} ms)\n\n${JSON.stringify(result.response.body, null, 2)}`;
+  document.getElementById('detail').replaceChildren(
+    el('h3', {}, `${c.id} · ${c.name}`),
+    el('div', { class: 'muted' }, `${modeLabel} → `, pill(result)),
+    c.description ? el('p', {}, c.description) : '',
+    el('div', { class: 'label' }, 'Request'), el('pre', {}, req),
+    el('div', { class: 'label' }, 'Response'), el('pre', {}, res),
+  );
+}
+
+async function run(mode, id, select = false) {
+  const k = key(mode, id);
+  state.results[k] = 'running';
+  if (select) state.selected = k;
+  render();
+  try {
+    const res = await fetch('/demo/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode, id }) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.results[k] = await res.json();
+  } catch (err) {
+    state.results[k] = { outcome: 'ERROR', response: { status: 0, ms: 0, body: String(err) } };
+  }
+  render();
+  if (state.selected === k) showDetail(mode, id, state.results[k]);
+  if (mode === 'firewall') refreshEvents();
+}
+
+async function refreshEvents() {
+  const s = await (await fetch('/demo/security-events')).json();
+  const box = document.getElementById('events');
+  if (!s.total) return;
+  const counts = Object.entries(s.byCode).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ×${n}`).join(' · ');
+  box.replaceChildren(
+    el('p', { class: 'detail muted', style: 'margin:0;padding-bottom:0' }, `${s.total} rejected · ${counts}`),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Time'), el('th', {}, 'Code'), el('th', {}, 'Endpoint / path'))),
+      el('tbody', {}, ...s.recent.map((e) => el('tr', {},
+        el('td', {}, new Date(e.ts).toLocaleTimeString()),
+        el('td', {}, el('code', {}, e.code)),
+        el('td', {}, el('code', {}, `${e.method} ${e.endpoint}`), el('br'), el('code', { class: 'muted' }, e.path || ''))))))
+  );
+}
+
+document.getElementById('runAll').onclick = async (ev) => {
+  ev.target.disabled = true;
+  const { modes, attacks, legit } = state.corpus;
+  // Different configurations use different databases, so they can run in parallel.
+  await Promise.all(modes.map(async (m) => { for (const c of [...attacks, ...legit]) await run(m.id, c.id); }));
+  ev.target.disabled = false;
+};
+
+load();
+</script>
+</body>
+</html>
