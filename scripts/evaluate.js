@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Evaluation: compares the four configurations on
- *   1. attack blocking         (16 attacks, oracle-checked)
+ * Evaluation: compares the five configurations on
+ *   1. attack blocking         (17 attacks, oracle-checked)
  *   2. legitimate requests     (16 functional requests; false positives)
  *   3. end-to-end latency      (sequential HTTP requests, per endpoint)
  *   4. validation cost         (micro-benchmark of the firewall alone)

@@ -1,9 +1,9 @@
 {
   "meta": {
-    "generatedAt": "2026-12-03T23:21:19.303Z",
-    "node": "v25.4.0",
+    "generatedAt": "2026-12-04T22:57:35.337Z",
+    "node": "v24.20.0",
     "mongo": "mongodb://127.0.0.1:27017",
-    "iterations": 400
+    "iterations": 300
   },
   "matrix": {
     "vulnerable": {
@@ -408,6 +408,140 @@
         "status": 200
       }
     },
+    "sanitizeFilter": {
+      "L1": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "L2": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "L3": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "L4": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "S1": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "S2": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "S3": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "S4": {
+        "outcome": "EXPLOITED",
+        "status": 500
+      },
+      "S5": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "S6": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "S7": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "P1": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "P2": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "P3": {
+        "outcome": "EXPLOITED",
+        "status": 200
+      },
+      "A1": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "A2": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "A3": {
+        "outcome": "BLOCKED",
+        "status": 400
+      },
+      "G1": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G2": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G3": {
+        "outcome": "PASS",
+        "status": 401
+      },
+      "G4": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G5": {
+        "outcome": "FAIL",
+        "status": 200
+      },
+      "G6": {
+        "outcome": "FAIL",
+        "status": 200
+      },
+      "G7": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G8": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G9": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G10": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G11": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G12": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G13": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G14": {
+        "outcome": "FAIL",
+        "status": 400
+      },
+      "G15": {
+        "outcome": "PASS",
+        "status": 200
+      },
+      "G16": {
+        "outcome": "FAIL",
+        "status": 400
+      }
+    },
     "firewall": {
       "L1": {
         "outcome": "BLOCKED",
@@ -561,139 +695,171 @@
   "latency": {
     "vulnerable": {
       "G1": {
-        "n": 400,
-        "mean": 0.695,
-        "p50": 0.603,
-        "p95": 0.989
+        "n": 300,
+        "mean": 2.325,
+        "p50": 2.224,
+        "p95": 3.252
       },
       "G4": {
-        "n": 400,
-        "mean": 0.46,
-        "p50": 0.418,
-        "p95": 0.663
+        "n": 300,
+        "mean": 1.967,
+        "p50": 1.854,
+        "p95": 2.766
       },
       "G9": {
-        "n": 400,
-        "mean": 0.448,
-        "p50": 0.402,
-        "p95": 0.701
+        "n": 300,
+        "mean": 1.923,
+        "p50": 1.856,
+        "p95": 2.567
       },
       "G11": {
-        "n": 400,
-        "mean": 0.966,
-        "p50": 0.86,
-        "p95": 1.423
+        "n": 300,
+        "mean": 2.813,
+        "p50": 2.702,
+        "p95": 4.021
       },
       "G15": {
-        "n": 400,
-        "mean": 0.775,
-        "p50": 0.71,
-        "p95": 1.086
+        "n": 300,
+        "mean": 2.409,
+        "p50": 2.336,
+        "p95": 3.36
       }
     },
     "blacklist": {
       "G1": {
-        "n": 400,
-        "mean": 0.661,
-        "p50": 0.617,
-        "p95": 0.97
+        "n": 300,
+        "mean": 2.265,
+        "p50": 2.178,
+        "p95": 3.195
       },
       "G4": {
-        "n": 400,
-        "mean": 0.464,
-        "p50": 0.416,
-        "p95": 0.679
+        "n": 300,
+        "mean": 1.933,
+        "p50": 1.809,
+        "p95": 2.546
       },
       "G9": {
-        "n": 400,
-        "mean": 0.437,
-        "p50": 0.399,
-        "p95": 0.641
+        "n": 300,
+        "mean": 1.895,
+        "p50": 1.836,
+        "p95": 2.567
       },
       "G11": {
-        "n": 400,
-        "mean": 0.94,
-        "p50": 0.859,
-        "p95": 1.402
+        "n": 300,
+        "mean": 2.859,
+        "p50": 2.7,
+        "p95": 3.947
       },
       "G15": {
-        "n": 400,
-        "mean": 0.765,
-        "p50": 0.694,
-        "p95": 1.108
+        "n": 300,
+        "mean": 2.362,
+        "p50": 2.308,
+        "p95": 3.198
       }
     },
     "schema": {
       "G1": {
-        "n": 400,
-        "mean": 0.687,
-        "p50": 0.641,
-        "p95": 0.977
+        "n": 300,
+        "mean": 2.315,
+        "p50": 2.213,
+        "p95": 3.223
       },
       "G4": {
-        "n": 400,
-        "mean": 0.498,
-        "p50": 0.457,
-        "p95": 0.7
+        "n": 300,
+        "mean": 2.019,
+        "p50": 1.916,
+        "p95": 2.787
       },
       "G9": {
-        "n": 400,
-        "mean": 0.466,
-        "p50": 0.429,
-        "p95": 0.693
+        "n": 300,
+        "mean": 1.978,
+        "p50": 1.903,
+        "p95": 2.763
       },
       "G11": {
-        "n": 400,
-        "mean": 0.994,
-        "p50": 0.888,
-        "p95": 1.45
+        "n": 300,
+        "mean": 2.883,
+        "p50": 2.762,
+        "p95": 4.049
       },
       "G15": {
-        "n": 400,
-        "mean": 0.783,
-        "p50": 0.719,
-        "p95": 1.102
+        "n": 300,
+        "mean": 2.463,
+        "p50": 2.355,
+        "p95": 3.481
+      }
+    },
+    "sanitizeFilter": {
+      "G1": {
+        "n": 300,
+        "mean": 2.343,
+        "p50": 2.229,
+        "p95": 3.288
+      },
+      "G4": {
+        "n": 300,
+        "mean": 1.979,
+        "p50": 1.869,
+        "p95": 2.587
+      },
+      "G9": {
+        "n": 300,
+        "mean": 1.946,
+        "p50": 1.871,
+        "p95": 2.717
+      },
+      "G11": {
+        "n": 300,
+        "mean": 2.888,
+        "p50": 2.705,
+        "p95": 4.18
+      },
+      "G15": {
+        "n": 300,
+        "mean": 2.405,
+        "p50": 2.328,
+        "p95": 3.368
       }
     },
     "firewall": {
       "G1": {
-        "n": 400,
-        "mean": 0.687,
-        "p50": 0.634,
-        "p95": 1.005
+        "n": 300,
+        "mean": 2.36,
+        "p50": 2.243,
+        "p95": 3.341
       },
       "G4": {
-        "n": 400,
-        "mean": 0.554,
-        "p50": 0.496,
-        "p95": 0.79
+        "n": 300,
+        "mean": 2.118,
+        "p50": 2.038,
+        "p95": 2.964
       },
       "G9": {
-        "n": 400,
-        "mean": 0.479,
-        "p50": 0.428,
-        "p95": 0.714
+        "n": 300,
+        "mean": 2.064,
+        "p50": 1.924,
+        "p95": 2.749
       },
       "G11": {
-        "n": 400,
-        "mean": 1.063,
-        "p50": 0.966,
-        "p95": 1.507
+        "n": 300,
+        "mean": 3.013,
+        "p50": 2.865,
+        "p95": 4.391
       },
       "G15": {
-        "n": 400,
-        "mean": 0.864,
-        "p50": 0.768,
-        "p95": 1.25
+        "n": 300,
+        "mean": 2.575,
+        "p50": 2.434,
+        "p95": 3.523
       }
     }
   },
   "micro": {
-    "login (2 fields)": 0.79,
-    "product search (7 fields)": 1.27,
-    "profile update (nested)": 1.24,
-    "admin search (JSON filter)": 1.28,
-    "layer 1 scan, 50-item body (~300 values)": 21.93
+    "login (2 fields)": 0.69,
+    "product search (7 fields)": 0.95,
+    "profile update (nested)": 1.08,
+    "admin search (JSON filter)": 1,
+    "layer 1 scan, 50-item body (~300 values)": 16.04
   },
   "effort": {
     "policyLinesPerEndpoint": {

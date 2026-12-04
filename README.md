@@ -2,13 +2,14 @@
 
 Alex Chen · Louis Hu · Tianao Song — Web Security final project
 
-This is a reusable Express middleware that stops NoSQL injection in MongoDB applications. The repository also contains a small shop API that runs in **four configurations**, so the defense can be measured against the alternatives the proposal names:
+This is a reusable Express middleware that stops NoSQL injection in MongoDB applications. The repository also contains a small shop API that runs in **five configurations**, so the defense can be measured against several alternatives:
 
 | Mode | What it is |
 |---|---|
 | `vulnerable` | Baseline. Request values go straight into MongoDB filters and updates through the raw driver. |
 | `blacklist`  | The same handlers behind an `express-mongo-sanitize`-style middleware that strips `$` and `.` keys. |
 | `schema`     | Framework-level schema validation only. Every input is cast through a Mongoose schema (`Model.castObject`), with `strict`/`strictQuery` on. |
+| `sanitizeFilter` | The vulnerable handlers run through Mongoose model queries with Mongoose `sanitizeFilter` enabled. |
 | `firewall`   | **Our layered Query Firewall.** |
 
 ## Results at a glance
@@ -20,12 +21,14 @@ From `npm run evaluate` (full tables in [results/RESULTS.md](results/RESULTS.md)
 | Vulnerable baseline | 0 (0%) | 13 (81%) | — |
 | Blacklist sanitization | 7 (41%) | 13 (81%) | ≈ 0 ms |
 | Schema validation only | 8 (47%) | 13 (81%) | +0.03 ms |
-| **Layered Query Firewall** | **17 (100%)** | **16 (100%)** | **+0.06 ms** |
+| Mongoose `sanitizeFilter` | 9 (53%) | 12 (75%) | +0.006 ms |
+| **Layered Query Firewall** | **17 (100%)** | **16 (100%)** | **+0.106 ms** |
 
 - **Blacklist** stops operator objects such as `{"$ne": null}`. It misses mass assignment (`role: "admin"`), regex abuse, `$where` built by string concatenation, and operators hidden inside JSON-encoded parameters, because a sanitizer cannot see inside a string.
 - **Schema-only** stops operator objects in fields typed as String or Number. It cannot tell which *valid* schema fields an endpoint should accept (`role`, `active`), or how a well-typed string is used later (regex, `$where`, sort key).
+- **Mongoose `sanitizeFilter`** blocks several operator-injection cases, including the login operators and operators inside the JSON-encoded admin filter. It does not enforce the product-search policy, cap pagination, make search text literal, or prevent mass assignment and update-operator injection in this corpus. The `sanitizeFilter` mode enables selector sanitization on Mongoose model queries while retaining the deliberately vulnerable handlers.
 - **Firewall** blocks or neutralizes all 17 attacks. It also fixes 3 functional bugs that every other mode has: searching for `C++ Primer` or `[Large]` returns wrong results when the text is treated as a regex, and searching for the name `O'Brien` crashes the `$where` clause.
-- **Cost:** validation takes about 1 µs per request (micro-benchmark), and the firewall adds about 0.06 ms median per request end to end on localhost. Each endpoint policy is 7–14 lines.
+- **Cost:** validation takes about 1 µs per request (micro-benchmark), and the firewall added 0.106 ms median per request end to end in this run on localhost. Each endpoint policy is 7–14 lines.
 
 ## Architecture
 
@@ -51,7 +54,7 @@ rejections ──► AuditLogger (reason code + path, never raw values) ──�
 | [src/firewall/audit.js](src/firewall/audit.js) | Audit log with reason codes (JSON lines and an in-memory summary) |
 | [src/firewall/middleware.js](src/firewall/middleware.js) | Express glue: `structuralGuard`, `guard`, `errorHandler` |
 | [src/app/policies.js](src/app/policies.js) | The shop's endpoint policies |
-| [src/app/routes/](src/app/routes/) | Route handlers: `naive.js` (vulnerable and blacklist), `schemaOnly.js`, `firewall.js` |
+| [src/app/routes/](src/app/routes/) | Route handlers: `naive.js` (vulnerable and blacklist), `schemaOnly.js`, `sanitizeFilter.js`, `firewall.js` |
 | [src/eval/corpus.js](src/eval/corpus.js) | 17 attacks and 16 legitimate requests, each with an oracle |
 | [scripts/evaluate.js](scripts/evaluate.js) | Comparison: blocking, false positives, latency, micro-benchmark, lines of code |
 
@@ -120,9 +123,9 @@ npm run evaluate
 npm start
 ```
 
-- `npm test` runs 16 unit tests for the firewall, plus 5 end-to-end checks that run the whole corpus against all four modes.
+- `npm test` runs 16 unit tests for the firewall, plus 5 end-to-end checks that run all 17 attack and 16 legitimate-request cases against all five modes.
 - `npm run evaluate` regenerates `results/RESULTS.md` and `results/results.json`.
-- `npm start` starts the lab at http://127.0.0.1:3000, with all four modes mounted side by side.
+- `npm start` starts the lab at http://127.0.0.1:3000, with all five modes mounted side by side.
 
 `npm start` serves an interactive **attack matrix** at http://127.0.0.1:3000/. Click any cell to run that case against that mode and see the exact request and response. "Run every case" fills the whole table. The panel on the right shows the firewall's live security log. Each mode's API lives at `/<mode>/api/...`, for example:
 

@@ -5,14 +5,16 @@ const firewall = require('../firewall');
 const { naiveRoutes } = require('./routes/naive');
 const { schemaOnlyRoutes } = require('./routes/schemaOnly');
 const { firewallRoutes } = require('./routes/firewall');
+const { sanitizeFilterRoutes } = require('./routes/sanitizeFilter');
 const { blacklistSanitizer } = require('./blacklist');
 
-const MODES = ['vulnerable', 'blacklist', 'schema', 'firewall'];
+const MODES = ['vulnerable', 'blacklist', 'schema', 'sanitizeFilter', 'firewall'];
 
 const MODE_LABELS = {
   vulnerable: 'Vulnerable baseline',
   blacklist: 'Blacklist sanitization',
   schema: 'Schema validation only',
+  sanitizeFilter: 'Mongoose sanitizeFilter',
   firewall: 'Layered Query Firewall',
 };
 
@@ -40,6 +42,14 @@ function createApp({ mode, models, logger }) {
     api.use(naiveRoutes(models));
   } else if (mode === 'schema') {
     api.use(schemaOnlyRoutes(models));
+  } else if (mode === 'sanitizeFilter') {
+    api.use(sanitizeFilterRoutes(models));
+    api.use((err, req, res, next) => {
+      if (err.name === 'CastError' || err.name === 'MongooseError') {
+        return res.status(400).json({ error: 'INVALID_FILTER' });
+      }
+      next(err);
+    });
   } else {
     const auditLogger = logger || new firewall.AuditLogger();
     api.use(firewall.structuralGuard({ logger: auditLogger }));
